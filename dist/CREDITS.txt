@@ -1,0 +1,14 @@
+Tower Building Game - Open Web Arcade edition
+
+Original game: tower_game by iamkun / BMQB, Inc.
+https://github.com/iamkun/tower_game
+Code and artwork: MIT License, Copyright (c) 2018 BMQB, Inc (see LICENSE.txt).
+Engine: cooljs by iamkun (ISC License), https://github.com/iamkun/cooljs
+
+Font: Fredoka by The Fredoka Project Authors, SIL Open Font License 1.1
+(see assets/fonts/OFL.txt). Bold instance, subset to Latin.
+
+Sound and music: synthesised in code with the Web Audio API (src/sound.js), MIT.
+
+Open Web Arcade edition restored 2026-12-08 by Marat Arguinbaev (marginsystems).
+https://github.com/marginsystems/tower_game

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tower Building</title>
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage" class="stage">
+  <canvas id="canvas"></canvas>
+
+  <div id="loading" class="screen loading">
+    <img class="loading-art" src="./assets/main-loading.gif" alt="">
+    <div class="loading-percent">0%</div>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <div id="loading-text" class="loading-text">Loading...</div>
+  </div>
+
+  <div id="landing" class="screen landing is-hidden">
+    <div class="title-slide">
+      <div class="title-wrap">
+        <div class="title-rope"></div>
+        <h1 class="title">Tower<br>Building</h1>
+      </div>
+    </div>
+    <div class="landing-bottom">
+      <button id="start" class="img-button" type="button" aria-label="Start">
+        <img src="./assets/main-index-start.png" alt="Start">
+      </button>
+      <p class="hint">Click, tap or press Space to drop a block</p>
+    </div>
+  </div>
+
+  <div id="pause" class="screen pause is-hidden">
+    <div class="pause-card">
+      <div class="pause-title">Paused</div>
+      <p class="hint">Press P or tap to resume</p>
+    </div>
+  </div>
+
+  <div id="over" class="screen over is-hidden">
+    <div class="over-panel">
+      <img class="over-img" src="./assets/main-modal-over.png" alt="Game over">
+      <div id="over-score" class="over-score">0</div>
+      <div id="over-floors" class="over-floors">0 floors</div>
+      <button id="replay" class="img-button replay" type="button" aria-label="Replay">
+        <img src="./assets/main-modal-again-b.png" alt="Replay">
+      </button>
+      <p class="over-hint">Press R or Space to play again</p>
+    </div>
+  </div>
+
+  <div class="hud-buttons">
+    <button id="btn-pause" class="hud-btn is-hidden" type="button" aria-label="Pause (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button id="btn-mute" class="hud-btn" type="button" aria-label="Mute (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z"/>
+        <g class="icon-on"><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></g>
+        <g class="icon-off"><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="2" stroke-linecap="round"/></g>
+      </svg>
+    </button>
+  </div>
+</div>
+<script src="./main.js"></script>
+</body>
+</html>

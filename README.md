@@ -7,6 +7,24 @@ English | [简体中文](./README.zh-CN.md)
 
 > a tower building game based on ES6 and Canvas (Tower Bloxx Deluxe Skyscraper)
 
+## Open Web Arcade edition
+
+This branch (`openwebarcade`) is a restoration of [iamkun/tower_game](https://github.com/iamkun/tower_game), the HTML5 canvas tower building game first published by iamkun in March 2018 (MIT License, Copyright (c) 2018 BMQB, Inc). It is prepared for self-hosting on [Open Web Arcade](https://openwebarcade.com), where games run in a sandboxed iframe with no access to outside servers.
+
+Restored 2026-12-08 by Marat Arguinbaev ([marginsystems](https://github.com/marginsystems)). What changed:
+
+- **Everything is self-hosted.** The Google Analytics tag, the WeChat bridge and the share/invite screen are gone, and so is Zepto. The page makes no external requests.
+- **Licence clean-up.** The `wenxue` web font was a subset of a commercial WenYue (wytype.com) typeface, so it was removed and replaced with [Fredoka](https://github.com/hafontia/Fredoka-One) Bold (SIL Open Font License 1.1, see `assets/fonts/OFL.txt`). The background music and sound effects had no clear licence (the music is tagged as a third-party track), so all audio is now synthesised in code with the Web Audio API (`src/sound.js`).
+- **English UI.** The Chinese title art is replaced by an English "Tower Building" title in the game's own gold-and-white style.
+- **Controls.** Click, tap, Space, Enter or Down arrow drops a block. P or Esc pauses, M mutes (remembered between visits), R restarts. Space and the arrow keys no longer scroll the page. Pointer events replace cooljs's touch-or-mouse input, so mouse clicks also work on touch-capable laptops.
+- **Restart in place.** Replay used to reload the page with a query string; now it resets the game state directly.
+- **Full viewport.** The portrait playfield is centred and scaled to fit any window on resize, filling tall phone screens, with the brick pattern edge to edge behind it.
+- **Frame-rate fixes.** Gravity no longer depends on the frame rate measured at the moment of the drop, and the tower's sway is scaled to 60 fps, so the game plays the same on 60 Hz and 120 Hz screens.
+- **Scores.** When a run ends with a score above zero, the game reports it to Open Web Arcade through `window.OWA?.score?.(score, { unit: "pts" })`. The call does nothing elsewhere.
+- **Build.** The webpack 4 + Babel build no longer runs on current Node, so it was replaced with esbuild. `npm run build` writes the complete static site to `dist/`, and `npm start` serves it at `http://localhost:8082`.
+
+Game options (`hookSpeed`, `successScore` and so on) now live in the `option` object in `src/shell.js`. Original artwork and code: iamkun / BMQB, Inc. See `CREDITS.txt`.
+
 ## Demo
 <p align="center"><img src="https://user-images.githubusercontent.com/17680888/47480922-93a20c00-d864-11e8-8f7c-6d1d60184730.gif"/></p>
 <h2 align="center"><a href="https://iamkun.github.io/tower_game">Link to online Demo (Demo Link)</a></h2>
@@ -44,7 +62,7 @@ npm start
 Open `http://localhost:8082` in a web browser.
 
 - To customize image and sound resource files directly replace the corresponding file under the `assets` directory.
-- To customize game rules modify the `option` object in `index.html`.
+- To customize game rules modify the `option` object in `src/shell.js`.
 
 ## Option
 
