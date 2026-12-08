@@ -22,9 +22,7 @@ export const endAnimate = (engine) => {
     size: engine.width * 0.06,
     x: (engine.width * 0.24) + threeFiguresOffset,
     y: engine.width * 0.12,
-    textAlign: 'left',
-    fontName: 'Arial',
-    fontWeight: 'bold'
+    textAlign: 'left'
   })
   drawYellowString(engine, {
     string: successCount,
@@ -50,7 +48,9 @@ export const endAnimate = (engine) => {
     size: engine.width * 0.06,
     x: engine.width * 0.9,
     y: engine.width * 0.11,
-    textAlign: 'right'
+    textAlign: 'right',
+    // keep long scores clear of the SCORE label art
+    maxWidth: engine.width * 0.11
   })
   const { ctx } = engine
   const heart = engine.getImg('heart')

@@ -87,7 +87,9 @@ export const getLandBlockVelocity = (engine, time) => {
       hard = 0.003
       break
   }
-  return Math.cos(time / 200) * hard * width
+  // Upstream adds this offset once per frame, so sway grew with the refresh rate; scale it to 60 fps.
+  const frameScale = Math.min(Math.max(60 / (engine.fps || 60), 0.25), 3)
+  return Math.cos(time / 200) * hard * width * frameScale
 }
 
 export const getHookStatus = (engine) => {
@@ -102,7 +104,7 @@ export const getHookStatus = (engine) => {
 
 export const touchEventHandler = (engine) => {
   if (!engine.getVariable(constant.gameStartNow)) return
-  if (engine.debug && engine.paused) {
+  if (engine.paused) {
     return
   }
   if (getHookStatus(engine) !== constant.hookNormal) {
@@ -155,7 +157,7 @@ export const addScore = (engine, isPerfect) => {
 
 export const drawYellowString = (engine, option) => {
   const {
-    string, size, x, y, textAlign, fontName = 'wenxue', fontWeight = 'normal'
+    string, size, x, y, textAlign, fontName = 'Fredoka', fontWeight = 'bold', maxWidth
   } = option
   const { ctx } = engine
   const fontSize = size
@@ -169,8 +171,13 @@ export const drawYellowString = (engine, option) => {
   ctx.lineWidth = lineSize
   ctx.strokeStyle = '#FFF'
   ctx.textAlign = textAlign || 'center'
-  ctx.font = `${fontWeight} ${fontSize}px ${fontName}`
-  ctx.strokeText(string, x, y)
-  ctx.fillText(string, x, y)
+  ctx.font = `${fontWeight} ${fontSize}px ${fontName}, "Arial Rounded MT Bold", Arial, sans-serif`
+  if (maxWidth) {
+    ctx.strokeText(string, x, y, maxWidth)
+    ctx.fillText(string, x, y, maxWidth)
+  } else {
+    ctx.strokeText(string, x, y)
+    ctx.fillText(string, x, y)
+  }
   ctx.restore()
 }

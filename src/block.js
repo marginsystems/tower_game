@@ -90,7 +90,8 @@ export const blockAction = (instance, engine, time) => {
       i.x = instance.weightX - instance.calWidth
       i.y = instance.weightY + (0.3 * instance.height) // add rope height
       i.rotate = 0
-      i.ay = engine.pixelsPerFrame(0.0003 * engine.height) // acceleration of gravity
+      // acceleration of gravity, per ms^2. Upstream divided by the instantaneous fps, so drops slowed on 120 Hz screens.
+      i.ay = (0.0003 * engine.height) / 60
       i.startDropTime = time
       i.status = constant.drop
       break
