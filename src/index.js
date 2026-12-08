@@ -98,6 +98,18 @@ window.TowerGame = (option = {}) => {
   }
   setupWorld()
 
+  // cooljs keeps looping while paused by passing an already-adjusted timestamp back into animate, so the first
+  // frame after resume gets a time far in the past (negative fps, blocks thrown upwards). Idle on plain rAF
+  // instead, and only hand real timestamps to the engine.
+  const engineAnimate = Object.getPrototypeOf(game).animate
+  game.animate = function animate(time) {
+    if (this.paused) {
+      window.requestAnimationFrame(t => this.animate(t))
+      return
+    }
+    engineAnimate.call(this, time)
+  }
+
   game.startAnimate = startAnimate
   game.endAnimate = endAnimate
   game.paintUnderInstance = background

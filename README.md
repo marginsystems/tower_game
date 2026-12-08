@@ -19,7 +19,7 @@ Restored 2026-12-08 by Marat Arguinbaev ([marginsystems](https://github.com/marg
 - **Controls.** Click, tap, Space, Enter or Down arrow drops a block. P or Esc pauses, M mutes (remembered between visits), R restarts. Space and the arrow keys no longer scroll the page. Pointer events replace cooljs's touch-or-mouse input, so mouse clicks also work on touch-capable laptops.
 - **Restart in place.** Replay used to reload the page with a query string; now it resets the game state directly.
 - **Full viewport.** The portrait playfield is centred and scaled to fit any window on resize, filling tall phone screens, with the brick pattern edge to edge behind it.
-- **Frame-rate fixes.** Gravity no longer depends on the frame rate measured at the moment of the drop, and the tower's sway is scaled to 60 fps, so the game plays the same on 60 Hz and 120 Hz screens.
+- **Frame-rate fixes.** Gravity no longer depends on the frame rate measured at the moment of the drop, and the tower's sway is scaled to 60 fps, so high-refresh screens no longer slow the drop or speed up the sway. Resuming from pause no longer produces a frame with a timestamp in the past.
 - **Scores.** When a run ends with a score above zero, the game reports it to Open Web Arcade through `window.OWA?.score?.(score, { unit: "pts" })`. The call does nothing elsewhere.
 - **Build.** The webpack 4 + Babel build no longer runs on current Node, so it was replaced with esbuild. `npm run build` writes the complete static site to `dist/`, and `npm start` serves it at `http://localhost:8082`.
 
@@ -61,7 +61,7 @@ npm start
 ```
 Open `http://localhost:8082` in a web browser.
 
-- To customize image and sound resource files directly replace the corresponding file under the `assets` directory.
+- To customize images, replace the corresponding file under the `assets` directory. Sounds and music are generated in `src/sound.js`.
 - To customize game rules modify the `option` object in `src/shell.js`.
 
 ## Option

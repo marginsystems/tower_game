@@ -20,7 +20,10 @@ const show = (el, visible) => el.classList.toggle('is-hidden', !visible)
 const viewW = () => window.innerWidth || document.documentElement.clientWidth || 480
 const viewH = () => window.innerHeight || document.documentElement.clientHeight || 720
 const aspect = Math.min(Math.max(viewH() / viewW(), 1.5), 2.17)
-const GAME_WIDTH = 800
+// Backing resolution: enough for the stage at full screen on this display (everything in the game scales from it).
+const dpr = window.devicePixelRatio || 1
+const screenStageWidth = Math.min(window.screen.width || 800, (window.screen.height || 1200) / aspect)
+const GAME_WIDTH = Math.round(Math.min(Math.max(screenStageWidth * dpr, 800), 1600))
 const GAME_HEIGHT = Math.round(GAME_WIDTH * aspect)
 
 const fit = () => {
@@ -149,6 +152,7 @@ stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return
   if (state === 'over') return // use Replay, so frantic tapping does not skip the result
   e.preventDefault()
+  window.focus() // keep keyboard input working inside the arcade iframe
   primaryAction()
 })
 
