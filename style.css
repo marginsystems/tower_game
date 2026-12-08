@@ -1,0 +1,269 @@
+@font-face {
+  font-family: Fredoka;
+  src: url(assets/fonts/Fredoka-Bold.woff2) format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: #f95240 url(assets/main-bg.png);
+  background-size: 222px auto;
+  font-family: Fredoka, "Arial Rounded MT Bold", Arial, sans-serif;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+/* The playfield keeps the original portrait proportions; shell.js sizes it to the viewport
+   and sets its font-size, so every em below scales with it. */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 480px;
+  height: 720px;
+  font-size: 125px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: #69e6f0;
+  box-shadow: 0 0 0.3em rgba(60, 10, 0, 0.35);
+}
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus { outline: none; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.35s ease, visibility 0s linear 0s;
+}
+
+.screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.hint {
+  font-size: 0.13em;
+  color: #fff;
+  text-shadow: 0 0.08em 0 rgba(120, 50, 20, 0.6);
+  margin-top: 0.4em;
+  padding: 0 1em;
+}
+
+/* Loading */
+.loading {
+  background: #f05a50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.loading-art { width: 60%; }
+.loading-percent { font-size: 0.3em; margin-top: 0.2em; }
+.loading-bar {
+  width: 60%;
+  height: 0.12em;
+  border: 0.025em solid #fff;
+  border-radius: 0.05em;
+  margin: 0.1em 0;
+  padding: 0.012em;
+}
+.loading-fill {
+  height: 100%;
+  width: 0;
+  background: #fff;
+  border-radius: 0.03em;
+  transition: width 0.25s ease;
+}
+.loading-text { font-size: 0.15em; }
+
+/* Landing */
+.landing { pointer-events: none; }
+.landing > * { pointer-events: auto; }
+
+.title-slide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.45, 1);
+}
+.landing.is-hidden .title-slide { transform: translateY(-130%); }
+
+.title-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: swing 2s ease-in-out infinite alternate;
+}
+.title-rope {
+  width: 0.09em;
+  height: 0.9em;
+  background: url(assets/hook.png) center bottom / 100% auto no-repeat;
+}
+.title {
+  font-size: 0.62em;
+  line-height: 0.98;
+  margin-top: -0.04em;
+  letter-spacing: 0.01em;
+  color: #fad961;
+  background: linear-gradient(180deg, #fde68a 0%, #fad961 35%, #f76b1c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0.03em 0 0 #fff) drop-shadow(-0.03em 0 0 #fff)
+    drop-shadow(0 0.03em 0 #fff) drop-shadow(0 -0.03em 0 #fff)
+    drop-shadow(0 0.06em 0 #a14a1a);
+  text-transform: uppercase;
+}
+
+@keyframes swing {
+  from { transform: rotate(4deg); }
+  to { transform: rotate(-4deg); }
+}
+
+.landing-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25em;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.45, 1);
+}
+.landing.is-hidden .landing-bottom { transform: translateY(200%); }
+
+.img-button {
+  display: block;
+  width: 65%;
+  margin: 0 auto;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.img-button img { width: 100%; display: block; }
+.img-button:hover { transform: scale(1.04); }
+.img-button:active { transform: scale(0.95); }
+
+/* Pause */
+.pause {
+  background: rgba(40, 10, 10, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pause-card { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pause.is-hidden .pause-card { transform: scale(0.85); }
+.pause-title {
+  font-size: 0.5em;
+  color: #fad961;
+  filter: drop-shadow(0.03em 0 0 #fff) drop-shadow(-0.03em 0 0 #fff) drop-shadow(0 0.03em 0 #fff) drop-shadow(0 -0.03em 0 #fff) drop-shadow(0 0.05em 0 #a14a1a);
+  text-transform: uppercase;
+}
+
+/* Game over */
+.over {
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.over-panel {
+  width: 82%;
+  aspect-ratio: 640 / 1020;
+  background: url(assets/main-modal-bg.png) center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.2em;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+}
+.over.is-hidden .over-panel { transform: translateY(0.4em) scale(0.8); }
+.over-img { width: 85%; }
+.over-score {
+  font-size: 0.55em;
+  color: #ff735c;
+  line-height: 1.1;
+  filter: drop-shadow(0.03em 0 0 #fff) drop-shadow(-0.03em 0 0 #fff) drop-shadow(0 0.03em 0 #fff) drop-shadow(0 -0.03em 0 #fff);
+}
+.over-floors {
+  font-size: 0.16em;
+  color: #9b724e;
+  margin-bottom: 0.6em;
+}
+.replay { width: 80%; }
+.over-hint {
+  font-size: 0.12em;
+  color: #9b724e;
+  margin-top: 0.5em;
+}
+
+/* HUD buttons */
+.hud-buttons {
+  position: absolute;
+  right: 0.08em;
+  bottom: 0.08em;
+  display: flex;
+  gap: 0.06em;
+}
+.hud-btn {
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 0.06em;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease, visibility 0s linear 0s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+.hud-btn:hover { background: rgba(255, 255, 255, 0.75); }
+.hud-btn:active { transform: scale(0.9); }
+.hud-btn.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+.hud-btn svg {
+  width: 62%;
+  height: 62%;
+  fill: #7a3b22;
+  stroke: #7a3b22;
+}
+.hud-btn svg rect, .hud-btn svg path:first-child { stroke: none; }
+.hud-btn .icon-on, .hud-btn .icon-off { transition: opacity 0.25s ease; }
+.hud-btn .icon-off { opacity: 0; }
+.hud-btn.is-muted .icon-on { opacity: 0; }
+.hud-btn.is-muted .icon-off { opacity: 1; }
