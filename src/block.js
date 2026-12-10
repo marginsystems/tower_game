@@ -7,6 +7,7 @@ import {
   addFailedCount,
   addScore
 } from './utils'
+import { spawnLandEffect, spawnPerfectEffect, triggerShake } from './effects'
 import * as constant from './constant'
 
 const checkCollision = (block, line) => {
@@ -107,6 +108,8 @@ export const blockAction = (instance, engine, time) => {
         ins.originHypotenuse = Math.sqrt((ins.height ** 2)
           + (ins.outwardOffset ** 2))
         engine.playAudio('rotate')
+        const playW = engine.getVariable(constant.playWidth, engine.width)
+        triggerShake(playW * 0.011)
       }
       switch (collision) {
         case 1:
@@ -138,18 +141,22 @@ export const blockAction = (instance, engine, time) => {
           line.x = i.x - i.calWidth
           line.collisionX = line.x + i.width
           // 作弊检测 超出左边或右边1／3
+          const playW = engine.getVariable(constant.playWidth, engine.width)
+          const playL = engine.getVariable(constant.playLeft, 0)
           const cheatWidth = i.width * 0.3
-          if (i.x > engine.width - (cheatWidth * 2)
-            || i.x < -cheatWidth) {
+          if (i.x > playL + playW - (cheatWidth * 2)
+            || i.x < playL - cheatWidth) {
             engine.setVariable(constant.hardMode, true)
           }
           if (collision === 5) {
             instance.perfect = true
-            addScore(engine, true)
+            const { delta, perfect } = addScore(engine, true)
             engine.playAudio('drop-perfect')
+            spawnPerfectEffect(engine, instance.x + instance.calWidth, instance.y + instance.height * 0.35, perfect, delta)
           } else {
-            addScore(engine)
+            const { delta } = addScore(engine)
             engine.playAudio('drop')
+            spawnLandEffect(engine, instance.x + instance.calWidth, instance.y + instance.height, delta)
           }
           break
         default:
@@ -180,9 +187,10 @@ export const blockAction = (instance, engine, time) => {
       const isShouldFall = isRight ? instance.rotate > 1.3 : instance.rotate < -1.3// 75度
       const leftFix = isRight ? 1 : -1
       if (isShouldFall) {
+        const playW = engine.getVariable(constant.playWidth, engine.width)
         instance.rotate += (rotateSpeed / 8) * leftFix
         instance.y += engine.pixelsPerFrame(engine.height * 0.7)
-        instance.x += engine.pixelsPerFrame(engine.width * 0.3) * leftFix
+        instance.x += engine.pixelsPerFrame(playW * 0.3) * leftFix
       } else {
         let rotateRatio = (instance.calWidth - instance.outwardOffset)
           / instance.calWidth

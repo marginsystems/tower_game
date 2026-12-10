@@ -71,7 +71,7 @@ export const getLandBlockVelocity = (engine, time) => {
   if (landBlockSpeed) {
     return landBlockSpeed(successCount, gameScore)
   }
-  const { width } = engine
+  const width = engine.getVariable(constant.playWidth, engine.width)
   let hard
   switch (true) {
     case successCount < 5:
@@ -149,10 +149,12 @@ export const addScore = (engine, isPerfect) => {
   const lastPerfectCount = engine.getVariable(constant.perfectCount, 0)
   const lastGameScore = engine.getVariable(constant.gameScore)
   const perfect = isPerfect ? lastPerfectCount + 1 : 0
-  const score = lastGameScore + (successScore || 25) + ((perfectScore || 25) * perfect)
+  const delta = (successScore || 25) + ((perfectScore || 25) * perfect)
+  const score = lastGameScore + delta
   engine.setVariable(constant.gameScore, score)
   engine.setVariable(constant.perfectCount, perfect)
   if (setGameScore) setGameScore(score)
+  return { score, delta, perfect }
 }
 
 export const drawYellowString = (engine, option) => {

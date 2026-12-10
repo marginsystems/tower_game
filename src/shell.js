@@ -16,34 +16,87 @@ const btnMute = $('btn-mute')
 
 const show = (el, visible) => el.classList.toggle('is-hidden', !visible)
 
-// The original keeps a portrait playfield (at least 2:3) and fills taller phone screens.
+// Desktop/landscape fills the entire widescreen viewport seamlessly while keeping the
+// gameplay column locked to 2:3 physics proportions. Portrait/mobile stays identical to original.
 const viewW = () => window.innerWidth || document.documentElement.clientWidth || 480
 const viewH = () => window.innerHeight || document.documentElement.clientHeight || 720
-const aspect = Math.min(Math.max(viewH() / viewW(), 1.5), 2.17)
-// Backing resolution: enough for the stage at full screen on this display (everything in the game scales from it).
-const dpr = window.devicePixelRatio || 1
-const screenStageWidth = Math.min(window.screen.width || 800, (window.screen.height || 1200) / aspect)
-const GAME_WIDTH = Math.round(Math.min(Math.max(screenStageWidth * dpr, 800), 1600))
-const GAME_HEIGHT = Math.round(GAME_WIDTH * aspect)
+const dpr = Math.min(window.devicePixelRatio || 1, 2)
+const initW = viewW()
+const initH = viewH()
+const initWide = initW > initH * 1.05
+const portraitAspect = Math.min(Math.max(initH / initW, 1.5), 2.17)
+
+let GAME_HEIGHT
+let GAME_WIDTH
+let PLAY_WIDTH
+
+if (initWide) {
+  const wideRatio = Math.min(Math.max(initW / initH, 1.05), 2.6)
+  GAME_HEIGHT = Math.round(Math.min(Math.max(initH * dpr, 1080), 1500))
+  PLAY_WIDTH = Math.round(GAME_HEIGHT / 1.5)
+  GAME_WIDTH = Math.round(GAME_HEIGHT * wideRatio)
+} else {
+  const screenStageWidth = Math.min(window.screen.width || 800, (window.screen.height || 1200) / portraitAspect)
+  GAME_WIDTH = Math.round(Math.min(Math.max(screenStageWidth * dpr, 800), 1600))
+  GAME_HEIGHT = Math.round(GAME_WIDTH * portraitAspect)
+  PLAY_WIDTH = GAME_WIDTH
+}
+
+let game = null
 
 const fit = () => {
   const vw = viewW()
   const vh = viewH()
-  const h = Math.min(vh, vw * aspect)
-  const w = h / aspect
-  stage.style.width = `${w}px`
-  stage.style.height = `${h}px`
-  stage.style.fontSize = `${w * 0.26}px`
+  const wide = vw > vh * 1.05
+  stage.classList.toggle('is-wide', wide)
+  if (wide) {
+    const playCssW = vh / 1.5
+    stage.style.width = `${vw}px`
+    stage.style.height = `${vh}px`
+    stage.style.fontSize = `${playCssW * 0.26}px`
+    if (game && typeof game.resizeWidth === 'function') {
+      const ratio = Math.min(Math.max(vw / vh, 1.05), 2.6)
+      const targetPlayW = Math.round(game.height / 1.5)
+      game.resizeWidth(Math.round(game.height * ratio), targetPlayW)
+    }
+  } else {
+    const asp = initWide ? 1.5 : portraitAspect
+    const h = Math.min(vh, vw * asp)
+    const w = h / asp
+    stage.style.width = `${w}px`
+    stage.style.height = `${h}px`
+    stage.style.fontSize = `${w * 0.26}px`
+    if (game && typeof game.resizeWidth === 'function') {
+      const targetPlayW = Math.round(game.height / asp)
+      game.resizeWidth(targetPlayW, targetPlayW)
+    }
+  }
 }
 fit()
 window.addEventListener('resize', fit)
 
 let state = 'loading' // loading | landing | starting | playing | over
-let game = null
 let score = 0
 let floors = 0
 let reported = false
 let overShownAt = 0
+
+const BEST_KEY = 'tower_game_best'
+const readBest = () => {
+  try {
+    const n = parseInt(window.localStorage.getItem(BEST_KEY) || '0', 10)
+    return Number.isFinite(n) && n > 0 ? n : 0
+  } catch (e) {
+    return 0
+  }
+}
+const writeBest = (val) => {
+  try {
+    window.localStorage.setItem(BEST_KEY, String(val))
+  } catch (e) {
+    // storage unavailable
+  }
+}
 
 const report = () => {
   if (reported) return
@@ -63,6 +116,22 @@ const showGameOver = () => {
   show(btnPause, false)
   $('over-score').textContent = String(score)
   $('over-floors').textContent = `${floors} ${floors === 1 ? 'floor' : 'floors'}`
+  const bestEl = $('over-best')
+  if (bestEl) {
+    const prevBest = readBest()
+    if (score > 0 && score > prevBest) {
+      writeBest(score)
+      bestEl.textContent = prevBest > 0 ? `★ New Best! (prev ${prevBest})` : '★ New Best!'
+      bestEl.classList.add('is-new')
+      bestEl.classList.remove('is-hidden')
+    } else if (prevBest > 0) {
+      bestEl.textContent = `Best: ${prevBest}`
+      bestEl.classList.remove('is-new')
+      bestEl.classList.remove('is-hidden')
+    } else {
+      bestEl.classList.add('is-hidden')
+    }
+  }
   window.setTimeout(() => {
     if (state !== 'over') return
     overShownAt = performance.now()
@@ -73,6 +142,7 @@ const showGameOver = () => {
 const option = {
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
+  playWidth: PLAY_WIDTH,
   canvasId: 'canvas',
   setGameScore: (s) => {
     score = s

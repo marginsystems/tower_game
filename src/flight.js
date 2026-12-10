@@ -5,31 +5,32 @@ const getActionConfig = (engine, type) => {
   const {
     width, height, utils
   } = engine
+  const playW = engine.getVariable(constant.playWidth, width)
   const { random } = utils
   const size = engine.getVariable(constant.cloudSize)
   const actionTypes = {
     bottomToTop: {
-      x: width * random(0.3, 0.7),
+      x: width * random(0.2, 0.8),
       y: height,
       vx: 0,
       vy: engine.pixelsPerFrame(height) * 0.7 * -1
     },
     leftToRight: {
       x: size * -1,
-      y: height * random(0.3, 0.6),
-      vx: engine.pixelsPerFrame(width) * 0.4,
+      y: height * random(0.25, 0.58),
+      vx: engine.pixelsPerFrame(playW) * 0.45,
       vy: engine.pixelsPerFrame(height) * 0.1 * -1
     },
     rightToLeft: {
       x: width,
-      y: height * random(0.2, 0.5),
-      vx: engine.pixelsPerFrame(width) * 0.4 * -1,
+      y: height * random(0.18, 0.48),
+      vx: engine.pixelsPerFrame(playW) * 0.45 * -1,
       vy: engine.pixelsPerFrame(height) * 0.1
     },
     rightTopToLeft: {
       x: width,
       y: 0,
-      vx: engine.pixelsPerFrame(width) * 0.6 * -1,
+      vx: engine.pixelsPerFrame(playW) * 0.65 * -1,
       vy: engine.pixelsPerFrame(height) * 0.5
     }
   }

@@ -1,18 +1,26 @@
 import { Engine, Instance } from 'cooljs'
 import { touchEventHandler } from './utils'
-import { background } from './background'
+import { backgroundLinearGradient, backgroundImg } from './background'
 import { lineAction, linePainter } from './line'
 import { cloudAction, cloudPainter } from './cloud'
 import { hookAction, hookPainter } from './hook'
 import { tutorialAction, tutorialPainter } from './tutorial'
 import * as constant from './constant'
 import { startAnimate, endAnimate } from './animateFuncs'
+import {
+  resetEffects,
+  shiftEffectsX,
+  stepShake,
+  getShakeOffset,
+  updateAndDrawEffects
+} from './effects'
 import * as sound from './sound'
 
 window.TowerGame = (option = {}) => {
   const {
     width,
     height,
+    playWidth: optionPlayWidth,
     canvasId
   } = option
   const game = new Engine({
@@ -54,8 +62,12 @@ window.TowerGame = (option = {}) => {
     if (name === 'bgm') sound.stopMusic()
   }
 
+  let activePlayWidth = optionPlayWidth || game.width
+  let frameDt = 0.016
+
   // Puts every variable and instance back to the state of a fresh page load.
   const setupWorld = () => {
+    resetEffects()
     game.customVariable = {}
     game.timeMovement = {}
     game.timeMovementStartArr = []
@@ -63,9 +75,13 @@ window.TowerGame = (option = {}) => {
     game.layerArr.forEach((layer) => {
       game.instancesObj[layer] = []
     })
-    game.setVariable(constant.blockWidth, game.width * 0.25)
+    const playW = activePlayWidth || game.width
+    const playL = Math.max(0, (game.width - playW) * 0.5)
+    game.setVariable(constant.playWidth, playW)
+    game.setVariable(constant.playLeft, playL)
+    game.setVariable(constant.blockWidth, playW * 0.25)
     game.setVariable(constant.blockHeight, game.getVariable(constant.blockWidth) * 0.71)
-    game.setVariable(constant.cloudSize, game.width * 0.3)
+    game.setVariable(constant.cloudSize, playW * 0.3)
     game.setVariable(constant.ropeHeight, game.height * 0.4)
     game.setVariable(constant.blockCount, 0)
     game.setVariable(constant.successCount, 0)
@@ -73,14 +89,15 @@ window.TowerGame = (option = {}) => {
     game.setVariable(constant.gameScore, 0)
     game.setVariable(constant.hardMode, false)
     game.setVariable(constant.gameUserOption, option)
-    for (let i = 1; i <= 4; i += 1) {
+    const cloudTotal = playL > 1 ? 6 : 4
+    for (let i = 1; i <= cloudTotal; i += 1) {
       const cloud = new Instance({
         name: `cloud_${i}`,
         action: cloudAction,
         painter: cloudPainter
       })
       cloud.index = i
-      cloud.count = 5 - i
+      cloud.count = Math.max(1, 5 - ((i - 1) % 4))
       game.addInstance(cloud)
     }
     const line = new Instance({
@@ -98,6 +115,35 @@ window.TowerGame = (option = {}) => {
   }
   setupWorld()
 
+  // Live horizontal resize for widescreen desktop windows (keeps tower centered and unstretched).
+  game.resizeWidth = (newWidth, newPlayWidth) => {
+    const targetW = Math.max(1, Math.round(newWidth))
+    const targetPlayW = newPlayWidth || activePlayWidth || targetW
+    const oldW = game.width
+    if (targetW === oldW && targetPlayW === activePlayWidth) return
+    const dx = (targetW - oldW) * 0.5
+    activePlayWidth = targetPlayW
+    game.canvas.width = targetW
+    game.width = targetW
+    game.calWidth = targetW * 0.5
+    const playL = Math.max(0, (targetW - targetPlayW) * 0.5)
+    game.setVariable(constant.playWidth, targetPlayW)
+    game.setVariable(constant.playLeft, playL)
+    if (dx !== 0) {
+      game.layerArr.forEach((layer) => {
+        const arr = game.instancesObj[layer] || []
+        for (let i = 0; i < arr.length; i += 1) {
+          const ins = arr[i]
+          if (typeof ins.x === 'number') ins.x += dx
+          if (typeof ins.originX === 'number') ins.originX += dx
+          if (typeof ins.weightX === 'number') ins.weightX += dx
+          if (typeof ins.collisionX === 'number') ins.collisionX += dx
+        }
+      })
+      shiftEffectsX(dx)
+    }
+  }
+
   // cooljs keeps looping while paused by passing an already-adjusted timestamp back into animate, so the first
   // frame after resume gets a time far in the past (negative fps, blocks thrown upwards). Idle on plain rAF
   // instead, and only hand real timestamps to the engine.
@@ -107,12 +153,24 @@ window.TowerGame = (option = {}) => {
       window.requestAnimationFrame(t => this.animate(t))
       return
     }
+    const step = stepShake(time)
+    frameDt = step.dt
     engineAnimate.call(this, time)
   }
 
   game.startAnimate = startAnimate
   game.endAnimate = endAnimate
-  game.paintUnderInstance = background
+  game.paintUnderInstance = (engine) => {
+    backgroundLinearGradient(engine)
+    const shake = getShakeOffset()
+    engine.ctx.save()
+    if (shake.x || shake.y) engine.ctx.translate(shake.x, shake.y)
+    backgroundImg(engine)
+  }
+  game.paintAboveInstance = () => {
+    updateAndDrawEffects(game, frameDt)
+    game.ctx.restore()
+  }
 
   game.drop = () => {
     if (game.paused) return

@@ -18,12 +18,14 @@ export const cloudAction = (instance, engine) => {
     const engineW = engine.width
     const engineH = engine.height
     const positionArr = [
-      { x: engineW * 0.1, y: -engineH * 0.66 },
-      { x: engineW * 0.65, y: -engineH * 0.33 },
-      { x: engineW * 0.1, y: 0 },
-      { x: engineW * 0.65, y: engineH * 0.33 }
+      { x: engineW * 0.08, y: -engineH * 0.66 },
+      { x: engineW * 0.66, y: -engineH * 0.33 },
+      { x: engineW * 0.12, y: 0 },
+      { x: engineW * 0.68, y: engineH * 0.33 },
+      { x: engineW * 0.36, y: -engineH * 0.48 },
+      { x: engineW * 0.84, y: engineH * 0.08 }
     ]
-    const position = positionArr[instance.index - 1]
+    const position = positionArr[(instance.index - 1) % positionArr.length]
     instance.x = engine.utils.random(position.x, (position.x * 1.2))
     instance.originX = instance.x
     instance.ax = engine.pixelsPerFrame(instance.width * engine.utils.random(0.05, 0.08)

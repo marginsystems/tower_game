@@ -4,9 +4,12 @@ import * as constant from './constant'
 export const lineAction = (instance, engine, time) => {
   const i = instance
   if (!i.ready) {
+    const playW = engine.getVariable(constant.playWidth, engine.width)
+    const playL = engine.getVariable(constant.playLeft, 0)
     i.y = engine.getVariable(constant.lineInitialOffset)
     i.ready = true
-    i.collisionX = engine.width - engine.getVariable(constant.blockWidth)
+    i.x = playL
+    i.collisionX = playL + playW - engine.getVariable(constant.blockWidth)
   }
   engine.getTimeMovement(
     constant.moveDownMovement,

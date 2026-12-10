@@ -15,48 +15,71 @@ export const endAnimate = (engine) => {
   const successCount = engine.getVariable(constant.successCount, 0)
   const failedCount = engine.getVariable(constant.failedCount)
   const gameScore = engine.getVariable(constant.gameScore, 0)
-  const threeFiguresOffset = Number(successCount) > 99 ? engine.width * 0.1 : 0
+  const perfectCount = engine.getVariable(constant.perfectCount, 0)
+  const u = engine.getVariable(constant.playWidth, engine.width)
+  const playL = engine.getVariable(constant.playLeft, 0)
+
+  // Keep original portrait HUD positions unchanged; on desktop widescreen frame
+  // comfortably around the central play column (well clear of top-left arcade badge).
+  const isWide = playL >= 1
+  const hudPad = isWide ? Math.min(playL * 0.52, u * 0.38) : 0
+  const baseLeft = isWide ? Math.max(u * 0.14, playL - hudPad) : 0
+  const baseRight = isWide ? Math.min(engine.width - u * 0.06, playL + u + hudPad) : u
+
+  const threeFiguresOffset = Number(successCount) > 99 ? u * 0.1 : 0
 
   drawYellowString(engine, {
     string: 'floor',
-    size: engine.width * 0.06,
-    x: (engine.width * 0.24) + threeFiguresOffset,
-    y: engine.width * 0.12,
+    size: u * 0.06,
+    x: baseLeft + (u * 0.24) + threeFiguresOffset,
+    y: u * 0.12,
     textAlign: 'left'
   })
   drawYellowString(engine, {
     string: successCount,
-    size: engine.width * 0.17,
-    x: (engine.width * 0.22) + threeFiguresOffset,
-    y: engine.width * 0.2,
+    size: u * 0.17,
+    x: baseLeft + (u * 0.22) + threeFiguresOffset,
+    y: u * 0.2,
     textAlign: 'right'
   })
+
+  if (perfectCount >= 2) {
+    drawYellowString(engine, {
+      string: `STREAK ×${perfectCount}`,
+      size: u * 0.048,
+      x: baseLeft + (u * 0.12),
+      y: u * 0.275,
+      textAlign: 'left'
+    })
+  }
+
   const score = engine.getImg('score')
   const scoreWidth = score.width
   const scoreHeight = score.height
-  const zoomedWidth = engine.width * 0.35
+  const zoomedWidth = u * 0.35
   const zoomedHeight = (scoreHeight * zoomedWidth) / scoreWidth
+  const scoreX = baseRight - (u * 0.39)
   engine.ctx.drawImage(
     score,
-    engine.width * 0.61,
-    engine.width * 0.038,
+    scoreX,
+    u * 0.038,
     zoomedWidth,
     zoomedHeight
   )
   drawYellowString(engine, {
     string: gameScore,
-    size: engine.width * 0.06,
-    x: engine.width * 0.9,
-    y: engine.width * 0.11,
+    size: u * 0.06,
+    x: scoreX + (u * 0.29),
+    y: u * 0.11,
     textAlign: 'right',
     // keep long scores clear of the SCORE label art
-    maxWidth: engine.width * 0.11
+    maxWidth: u * 0.11
   })
   const { ctx } = engine
   const heart = engine.getImg('heart')
   const heartWidth = heart.width
   const heartHeight = heart.height
-  const zoomedHeartWidth = engine.width * 0.08
+  const zoomedHeartWidth = u * 0.08
   const zoomedHeartHeight = (heartHeight * zoomedHeartWidth) / heartWidth
   for (let i = 1; i <= 3; i += 1) {
     ctx.save()
@@ -65,8 +88,8 @@ export const endAnimate = (engine) => {
     }
     ctx.drawImage(
       heart,
-      (engine.width * 0.66) + ((i - 1) * zoomedHeartWidth),
-      engine.width * 0.16,
+      scoreX + (u * 0.05) + ((i - 1) * zoomedHeartWidth),
+      u * 0.16,
       zoomedHeartWidth,
       zoomedHeartHeight
     )

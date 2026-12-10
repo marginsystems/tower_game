@@ -6,7 +6,8 @@ export const tutorialAction = (instance, engine, time) => {
   const { name } = instance
   if (!instance.ready) {
     instance.ready = true
-    const tutorialWidth = width * 0.2
+    const playW = engine.getVariable(constant.playWidth, width)
+    const tutorialWidth = playW * 0.2
     instance.updateWidth(tutorialWidth)
     instance.height = tutorialWidth * 0.46
     instance.x = engine.calWidth - instance.calWidth
