@@ -1,0 +1,34 @@
+name: Open Web Arcade build
+
+on:
+  push:
+    branches: [openwebarcade]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OWA_RELEASE_KEY: ${{ secrets.OWA_RELEASE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+          ls -la dist
+      - name: Check against Open Web Arcade's rules
+        run: |
+          curl -fsSLO https://openwebarcade.com/cli/openwebarcade.mjs
+          node openwebarcade.mjs check dist
+          grep -q 'OWA' dist/main.js || { echo 'score call missing from the build'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openwebarcade-build
+          path: dist
+      - name: Ship to Open Web Arcade
+        if: ${{ env.OWA_RELEASE_KEY != '' }}
+        run: node openwebarcade.mjs ship dist --game tower-building --label "owa-${GITHUB_SHA::7}" --wait
